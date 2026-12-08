@@ -1,0 +1,125 @@
+services:
+
+  shipments:
+    image: rutaexpress-shipments:et
+    container_name: rutaexpress-shipments
+    ports:
+      - "8080:8080"
+    environment:
+      ORACLE_URL: ${ORACLE_URL}
+      ORACLE_USERNAME: rutaexpress_shipments
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SPRING_RABBITMQ_DYNAMIC: "false"
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+    networks:
+      - rutaexpress-net
+
+  catalog:
+    image: rutaexpress-catalog:et
+    container_name: rutaexpress-catalog
+    ports:
+      - "8083:8083"
+    environment:
+      ORACLE_URL: ${ORACLE_URL}
+      ORACLE_USERNAME: rutaexpress_catalog
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SPRING_RABBITMQ_DYNAMIC: "false"
+    networks:
+      - rutaexpress-net
+
+  report:
+    image: rutaexpress-report:et
+    container_name: rutaexpress-report
+    ports:
+      - "8085:8085"
+    environment:
+      ORACLE_URL: ${ORACLE_URL}
+      ORACLE_USERNAME: rutaexpress_report
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+    networks:
+      - rutaexpress-net
+
+  audit:
+    image: rutaexpress-audit:et
+    container_name: rutaexpress-audit
+    ports:
+      - "8084:8084"
+    environment:
+      ORACLE_URL: ${ORACLE_URL}
+      ORACLE_USERNAME: rutaexpress_audit
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+    networks:
+      - rutaexpress-net
+
+  notify:
+    image: rutaexpress-notify:et
+    container_name: rutaexpress-notify
+    ports:
+      - "8082:8082"
+    environment:
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      SPRING_RABBITMQ_DYNAMIC: "false"
+    volumes:
+      - rutaexpress-emails:/app/emails
+      - rutaexpress-etiquetas:/app/etiquetas
+    networks:
+      - rutaexpress-net
+
+  bff:
+    image: rutaexpress-bff:estadofix
+    container_name: rutaexpress-bff
+    ports:
+      - "8081:8081"
+    environment:
+      SHIPMENTS_SERVICE_URL: http://shipments:8080/api/envios
+      CATALOG_SERVICE_URL: http://catalog:8083/api/catalog
+      REPORT_SERVICE_URL: http://report:8085/api/report
+      AUDIT_SERVICE_URL: http://audit:8084/api/audit
+      RABBIT_ADMIN_SERVICE_URL: http://rabbit-admin:8086/api/admin
+      RABBIT_ADMIN_USER: ${RABBIT_ADMIN_USER}
+      RABBIT_ADMIN_PASSWORD: ${RABBIT_ADMIN_PASSWORD}
+
+    depends_on:
+      - shipments
+      - catalog
+      - report
+      - audit
+      - notify
+    networks:
+      - rutaexpress-net
+
+  rabbit-admin:
+    image: rutaexpress-rabbit-admin:et
+    container_name: rutaexpress-rabbit-admin
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBIT_ADMIN_USER: ${RABBIT_ADMIN_USER}
+      RABBIT_ADMIN_PASSWORD: ${RABBIT_ADMIN_PASSWORD}
+    networks:
+      - rutaexpress-net
+
+networks:
+  rutaexpress-net:
+    external: true
+
+volumes:
+  rutaexpress-emails:
+  rutaexpress-etiquetas:
