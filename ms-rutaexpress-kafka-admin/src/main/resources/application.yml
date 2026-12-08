@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: ms-rutaexpress-kafka-admin
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+server:
+  port: ${KAFKA_ADMIN_PORT:8091}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  error:
+    include-message: always

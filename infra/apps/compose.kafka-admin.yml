@@ -1,0 +1,18 @@
+services:
+  kafka-admin:
+    image: rutaexpress-kafka-admin:eft
+    container_name: rutaexpress-kafka-admin
+    build:
+      context: ../../ms-rutaexpress-kafka-admin
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+      KAFKA_ADMIN_PORT: "8091"
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?Required}
+      KAFKA_ADMIN_USER: ${KAFKA_ADMIN_USER:?Required}
+      KAFKA_ADMIN_PASSWORD: ${KAFKA_ADMIN_PASSWORD:?Required}
+    ports:
+      - "127.0.0.1:8091:8091"
+    networks:
+      - rutaexpress-net
